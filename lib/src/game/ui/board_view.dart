@@ -152,7 +152,14 @@ class _BoardViewState extends State<BoardView> {
                     highlighted: cursor == index,
                     axeMode: axeMode,
                     animate: animateArt,
-                    nextTier: index == target ? resultTier : nextTier,
+                    // The guided plot shows the tile being placed plus a
+                    // badge with what it makes; hover previews show the result.
+                    nextTier: index == target && widget.guidedIndex != index
+                        ? resultTier
+                        : nextTier,
+                    guidedResultTier: widget.guidedIndex == index
+                        ? resultTier
+                        : null,
                     previewOrigin:
                         index == target && !axeMode && !widget.shiftMode,
                     previewMerge: merging.contains(index),
@@ -227,6 +234,7 @@ class _BoardCell extends StatefulWidget {
     this.guided = false,
     this.shiftTarget = false,
     this.previewChain = 0,
+    this.guidedResultTier,
   });
 
   /// Tier to draw, null for an empty (or momentarily covered) plot.
@@ -247,6 +255,10 @@ class _BoardCell extends StatefulWidget {
   final bool guided;
   final bool shiftTarget;
   final int previewChain;
+
+  /// On the guided practice plot: the tier the placement makes, shown as a
+  /// badge next to the incoming tile (feature-quality-guideline-polish Q7).
+  final int? guidedResultTier;
 
   @override
   State<_BoardCell> createState() => _BoardCellState();
@@ -325,7 +337,7 @@ class _BoardCellState extends State<_BoardCell> {
                   IgnorePointer(
                     child: Semantics(
                       label: widget.guided
-                          ? 'Place here to merge tents'
+                          ? 'Place here: 3 tents make a ${MergeCampController.campTierName(widget.guidedResultTier ?? 2)}'
                           : widget.previewMerge
                           ? 'Will merge'
                           : 'Merge result tier ${widget.nextTier}, chain ${widget.previewChain}',
@@ -349,6 +361,41 @@ class _BoardCellState extends State<_BoardCell> {
                                 ),
                               )
                             : null,
+                      ),
+                    ),
+                  ),
+                // After the guided highlight, so the badge stays untinted.
+                if (widget.guidedResultTier case final result?)
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: IgnorePointer(
+                      child: Container(
+                        key: const ValueKey('guided-result'),
+                        width: s * 0.44,
+                        height: s * 0.44,
+                        margin: EdgeInsets.all(s * 0.06),
+                        padding: EdgeInsets.all(s * 0.03),
+                        decoration: BoxDecoration(
+                          color: palette.panel,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: palette.accent,
+                            width: math.max(2, s * 0.02),
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: CampTileArt(
+                          tier: result,
+                          theme: widget.theme,
+                          animate: false,
+                          showBadge: false,
+                        ),
                       ),
                     ),
                   ),
@@ -575,8 +622,9 @@ class _DangerGlowState extends State<_DangerGlow>
 }
 
 /// "Chain xN" under a chain preview, or just "xN" when the cell is too
-/// narrow, always at 11 px and never wrapped, so the count stays visible
-/// (feature-quality-guideline-polish).
+/// narrow, never wrapped, so the count stays visible. The text grows with
+/// the cell: 11 px on phones up to 18 px on desktop boards
+/// (feature-quality-guideline-polish Q3, Q8).
 class _ChainLabel extends StatelessWidget {
   const _ChainLabel({required this.chain, required this.palette});
 
@@ -585,15 +633,19 @@ class _ChainLabel extends StatelessWidget {
 
   static const double _padding = 3;
 
+  /// 12% of the cell width, between 11 and 18 px.
+  static double fontSizeFor(double cellWidth) =>
+      cellWidth.isFinite ? (cellWidth * 0.12).clamp(11.0, 18.0) : 11.0;
+
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      color: palette.textPrimary,
-      fontSize: 11,
-      fontWeight: FontWeight.w800,
-    );
     return LayoutBuilder(
       builder: (context, box) {
+        final style = TextStyle(
+          color: palette.textPrimary,
+          fontSize: fontSizeFor(box.maxWidth),
+          fontWeight: FontWeight.w800,
+        );
         final long = 'Chain x$chain';
         final painter = TextPainter(
           text: TextSpan(text: long, style: style),

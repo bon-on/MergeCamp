@@ -16,7 +16,9 @@ Future<void> _pump(WidgetTester tester, Size size, Widget overlay) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(home: Scaffold(body: SizedBox.expand(child: overlay))),
+    MaterialApp(
+      home: Scaffold(body: SizedBox.expand(child: overlay)),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -52,9 +54,21 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      _expectOnScreen(tester, find.text('Skip'), size);
+      _expectOnScreen(
+        tester,
+        find.descendant(
+          of: find.byType(HowToPlayOverlay),
+          matching: find.text('Skip'),
+        ),
+        size,
+      );
       _expectOnScreen(tester, find.text('Next'), size);
-      await tester.tap(find.text('Skip'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(HowToPlayOverlay),
+          matching: find.text('Skip'),
+        ),
+      );
       expect(closed, 1);
     });
 
@@ -87,9 +101,7 @@ void main() {
       expect(ended, 1);
     });
 
-    testWidgets('the album close button stays pinned at $size', (
-      tester,
-    ) async {
+    testWidgets('the album close button stays pinned at $size', (tester) async {
       var closed = 0;
       await _pump(
         tester,

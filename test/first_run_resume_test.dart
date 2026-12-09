@@ -194,7 +194,7 @@ void main() {
     expect(c.placements, 0);
     expect(c.nextTier, 1);
     expect(_guided, findsOneWidget);
-    expect(find.text('Skip practice'), findsOneWidget);
+    expect(find.byTooltip('Skip practice'), findsOneWidget);
     expect(_kinds(s.missions), _starterKinds);
     expect(s.missions.active.first.label, 'Make your first merge');
     expect(store.value.activeRun?['guidedPractice'], isTrue);
@@ -274,7 +274,7 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Next'), findsNothing);
     expect(_guided, findsOneWidget);
     expect(tutorial.seen, isTrue);
-    await tester.tap(find.text('Skip practice'));
+    await tester.tap(find.byTooltip('Skip practice'));
     await tester.pump();
     expect(s.controller.occupiedCount, 0);
     expect(_guided, findsNothing);
@@ -360,7 +360,12 @@ void main() {
         case 'Skip':
           await tester.tap(find.byTooltip('How to play'));
           await tester.pump();
-          await tester.tap(find.text('Skip'));
+          await tester.tap(
+            find.descendant(
+              of: find.byType(HowToPlayOverlay),
+              matching: find.text('Skip'),
+            ),
+          );
           await tester.pump();
         default:
           await _helpThroughPlay(tester);
@@ -687,7 +692,7 @@ void main() {
       await _startFirstRun(tester);
       expect(tester.takeException(), isNull);
       expect(_guided, findsOneWidget);
-      final skip = tester.getRect(find.text('Skip practice'));
+      final skip = tester.getRect(find.byTooltip('Skip practice'));
       expect(skip.bottom, lessThanOrEqualTo(size.height));
       expect(skip.right, lessThanOrEqualTo(size.width));
       final grid = tester.getRect(find.byType(GridView));

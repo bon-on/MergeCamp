@@ -74,7 +74,9 @@ Future<MergeCampController> _pump(
   return controller;
 }
 
-final _guidedCaption = find.text('Tap the glowing plot to merge!');
+final _guidedCaption = find.text(
+  'Tap the glowing plot: 3 tents make a Cook Fire!',
+);
 final _nextBtn = find.widgetWithText(FilledButton, 'Next');
 final _playBtn = find.widgetWithText(FilledButton, 'Play');
 final _title = find.text('How to play');
@@ -104,7 +106,13 @@ void main() {
       openCard: true,
     );
     expect(_title, findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HowToPlayOverlay),
+        matching: find.text('Skip'),
+      ),
+      findsOneWidget,
+    );
     expect(_nextBtn, findsOneWidget);
 
     await tester.tapAt(const Offset(60, 400));
@@ -140,7 +148,12 @@ void main() {
   testWidgets('Skip closes and stores the flag', (tester) async {
     final store = _FakeStore(seen: true);
     await _pump(tester, store, openCard: true);
-    await tester.tap(find.text('Skip'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HowToPlayOverlay),
+        matching: find.text('Skip'),
+      ),
+    );
     await tester.pump();
     expect(_title, findsNothing);
     expect(store.seen, isTrue);
@@ -210,7 +223,12 @@ void main() {
     expect(_guidedCaption, findsOneWidget);
     await tester.tap(find.byTooltip('How to play'));
     await tester.pump();
-    await tester.tap(find.text('Skip'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HowToPlayOverlay),
+        matching: find.text('Skip'),
+      ),
+    );
     await tester.pump();
     expect(_title, findsNothing);
     expect(tester.takeException(), isNull);
@@ -243,7 +261,12 @@ void main() {
 
     await tester.tap(find.byTooltip('How to play'));
     await tester.pump();
-    await tester.tap(find.text('Skip'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HowToPlayOverlay),
+        matching: find.text('Skip'),
+      ),
+    );
     await tester.pump();
     expect(platform.events, ['start', 'stop', 'start', 'stop', 'start']);
   });

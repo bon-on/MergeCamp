@@ -614,7 +614,10 @@ void main() {
       await tester.pump();
       // A first run starts the guided merge without a card.
       await tester.pump();
-      expect(find.text('Tap the glowing plot to merge!'), findsOneWidget);
+      expect(
+        find.text('Tap the glowing plot: 3 tents make a Cook Fire!'),
+        findsOneWidget,
+      );
       c.grantShift();
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('shift-button')));

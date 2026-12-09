@@ -144,34 +144,29 @@ class CampHudLayout extends StatelessWidget {
     );
   }
 
-  /// Caption strip over the bottom row of the board; it never takes taps
-  /// except its own optional skip button.
+  /// Caption strip just below the board, over the bottom sticker lane, so it
+  /// never covers a plot (feature-quality-guideline-polish Q6). It takes taps
+  /// on itself so they do not reach the sticker lane under it.
   Widget _captionBar(
     CampPalette palette,
     String text, {
     VoidCallback? onSkip,
     Key? key,
   }) {
-    return Positioned(
+    return Listener(
       key: key,
-      left: 4,
-      right: 4,
-      bottom: 4,
-      // A strip without a button must not swallow taps on the bottom row.
-      child: IgnorePointer(
-        ignoring: onSkip == null,
-        child: Material(
-          color: palette.panel,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            // Wraps on small boards (360x640, 640x480) instead of overflowing.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 4,
-              children: [
-                Text(
+      behavior: HitTestBehavior.opaque,
+      child: Material(
+        color: palette.panel,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          // Text and a short Skip button share one row, so narrow boards
+          // wrap the text only and the caption stays two or three lines.
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
                   text,
                   style: TextStyle(
                     color: palette.textPrimary,
@@ -179,21 +174,58 @@ class CampHudLayout extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (onSkip != null)
-                  TextButton(
+              ),
+              if (onSkip != null) ...[
+                const SizedBox(width: 4),
+                Tooltip(
+                  message: 'Skip practice',
+                  child: TextButton(
                     style: TextButton.styleFrom(
                       visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 30),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: onSkip,
-                    child: const Text('Skip practice'),
+                    child: const Text('Skip'),
                   ),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
+  }
+
+  /// Guided practice text: the tap and the rule it teaches. Practice always
+  /// joins three tier-1 tents into tier 2.
+  static final String guidedCaption =
+      'Tap the glowing plot: 3 tents make a '
+      '${MergeCampController.campTierName(2)}!';
+
+  /// Sticker lanes open Decorate, except in guided practice (the first tap
+  /// belongs to the board) and while a tool is picked (a missed edge tap
+  /// must not drop it).
+  VoidCallback? get _stickersTap =>
+      guidedIndex == null && !shiftMode && !trailAxeMode ? onOpenDecor : null;
+
+  /// The caption under the board, if any.
+  Widget? _caption(CampPalette palette) {
+    if (guidedIndex != null) {
+      return _captionBar(palette, guidedCaption, onSkip: onSkipPractice);
+    }
+    if (coachHint != null) {
+      return _captionBar(
+        palette,
+        coachHint!,
+        key: const ValueKey('coach-hint'),
+      );
+    }
+    if (toolHint != null) {
+      return _captionBar(palette, toolHint!, key: const ValueKey('tool-hint'));
+    }
+    return null;
   }
 
   Widget _board(
@@ -223,16 +255,6 @@ class CampHudLayout extends StatelessWidget {
       shakeSerial: shakeSerial,
       onCellTap: onCellTap,
       overlays: [
-        if (guidedIndex != null)
-          _captionBar(
-            palette,
-            'Tap the glowing plot to merge!',
-            onSkip: onSkipPractice,
-          )
-        else if (coachHint != null)
-          _captionBar(palette, coachHint!, key: const ValueKey('coach-hint'))
-        else if (toolHint != null)
-          _captionBar(palette, toolHint!, key: const ValueKey('tool-hint')),
         if (chainLength >= 2)
           Positioned.fill(
             child: ChainBanner(
@@ -246,8 +268,7 @@ class CampHudLayout extends StatelessWidget {
           Positioned(
             left: 8,
             right: 8,
-            // Above the one-time tool hint bar when it is up.
-            bottom: toolHint != null ? 52 : 8,
+            bottom: 8,
             child: _toastColumn(palette),
           ),
       ],
@@ -589,8 +610,16 @@ class CampHudLayout extends StatelessWidget {
       ),
     );
 
+    // The frame takes most of the bottom padding as room for the caption
+    // under the board; the board itself stays where it was.
+    const captionRoom = bottomPad - 4;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(pad, pad, pad, bottomPad),
+      padding: const EdgeInsets.fromLTRB(
+        pad,
+        pad,
+        pad,
+        bottomPad - captionRoom,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -601,6 +630,9 @@ class CampHudLayout extends StatelessWidget {
             board: boardSide,
             lane: lane,
             showSides: showSides,
+            below: captionRoom,
+            caption: _caption(palette),
+            onStickersTap: _stickersTap,
             child: _board(palette, loopingArt),
           ),
           SizedBox(width: gap),
@@ -818,16 +850,27 @@ class CampHudLayout extends StatelessWidget {
                     board: boardSide,
                     lane: lane,
                     showSides: area.maxWidth - boardSide >= lane * 2,
+                    onStickersTap: _stickersTap,
                     child: _board(palette, loopingArt, toastsOnBoard: true),
                   ),
                   const SizedBox(height: 10),
+                  // A caption takes the mission strip's place while it is up,
+                  // so it gets a full row and the board never moves.
                   SizedBox(
                     height: stripHeight,
-                    child: MissionStrip(
-                      palette: palette,
-                      missions: missions.active,
-                      setNumber: missions.setNumber,
-                    ),
+                    child: switch (_caption(palette)) {
+                      final caption? => Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(width: area.maxWidth, child: caption),
+                        ),
+                      ),
+                      null => MissionStrip(
+                        palette: palette,
+                        missions: missions.active,
+                        setNumber: missions.setNumber,
+                      ),
+                    },
                   ),
                 ],
               );
@@ -840,8 +883,11 @@ class CampHudLayout extends StatelessWidget {
 }
 
 /// The board with its sticker lanes: [lane] above and below, and left and
-/// right when [showSides]. Stickers are one static, non-interactive layer
-/// in the lanes and never cover the board.
+/// right when [showSides]. Stickers are one static layer in the lanes and
+/// never cover the board. The lanes say what the stickers are and open the
+/// Decorate screen on tap ([onStickersTap]); [caption] sits just below the
+/// board, over the bottom lane and the [below] room under it
+/// (feature-quality-guideline-polish Q6, Q9).
 class _StickerFrame extends StatelessWidget {
   const _StickerFrame({
     required this.slots,
@@ -849,6 +895,9 @@ class _StickerFrame extends StatelessWidget {
     required this.lane,
     required this.showSides,
     required this.child,
+    this.caption,
+    this.onStickersTap,
+    this.below = 0,
   });
 
   final StickerSlots slots;
@@ -856,6 +905,31 @@ class _StickerFrame extends StatelessWidget {
   final double lane;
   final bool showSides;
   final Widget child;
+  final Widget? caption;
+  final VoidCallback? onStickersTap;
+
+  /// Extra room under the bottom lane for [caption].
+  final double below;
+
+  static const String stickersTooltip =
+      'Camp stickers: one for each camp level. Tap to decorate.';
+
+  Widget _laneTap(Rect rect, int index) => Positioned.fromRect(
+    rect: rect,
+    child: Tooltip(
+      message: stickersTooltip,
+      // Screen readers hear the lanes once.
+      excludeFromSemantics: index > 0,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: ValueKey('sticker-lane-$index'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onStickersTap,
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -865,7 +939,7 @@ class _StickerFrame extends StatelessWidget {
     final rect = Rect.fromLTWH(side, lane, board, board);
     return SizedBox(
       width: board + side * 2,
-      height: board + lane * 2,
+      height: board + lane * 2 + below,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -887,6 +961,28 @@ class _StickerFrame extends StatelessWidget {
               ),
             ),
           ),
+          if (onStickersTap != null && !slots.isEmpty) ...[
+            _laneTap(Rect.fromLTWH(side, 0, board, lane), 0),
+            _laneTap(Rect.fromLTWH(side, lane + board, board, lane), 1),
+            if (showSides) ...[
+              _laneTap(Rect.fromLTWH(0, lane, side, board), 2),
+              _laneTap(Rect.fromLTWH(side + board, lane, side, board), 3),
+            ],
+          ],
+          // Inside the bottom lane, scaled down when the lane is short, so
+          // it stays within the frame and every part of it takes taps.
+          if (caption case final caption?)
+            Positioned(
+              left: side,
+              width: board,
+              top: lane + board + 2,
+              height: math.max(lane - 2 + below, 1),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: SizedBox(width: board, child: caption),
+              ),
+            ),
         ],
       ),
     );

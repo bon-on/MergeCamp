@@ -38,6 +38,17 @@ fresh 저장소로 1100x620(데스크톱 iframe)과 390x760(모바일)에서 첫
    숨긴 토스트도 마운트된 채 타이머가 돌아서 수명이 그대로다. 배너가 사라진 뒤 다시 나타나거나 처음부터 재생되지 않는다.
    narrow/compact 레이아웃은 바꾸지 않는다.
 
+4. (2026-12-09 재점검) 안내 바(연습 안내, 코치 힌트, 도구 힌트)는 보드 칸을 덮지 않는다. wide 레이아웃에서는 보드 아래 스티커 레인과
+   그 아래 여백(하단 여백 28 px 중 24 px를 틀 안으로 옮긴 자리)에 두고, narrow 레이아웃에서는 떠 있는 동안 미션 띠 자리에 둔다.
+   두 경우 모두 보드 크기와 위치는 그대로다. 문구와 짧은 "Skip" 버튼(툴팁과 시맨틱 "Skip practice")은 한 줄에 놓여 문구만 줄바꿈한다.
+   들어가지 않으면 줄이지만, 측정한 크기(Roboto)에서는 줄지 않는다(배율 0.8 이상, Skip 버튼 높이 20 px 이상).
+   안내 바 자체는 탭을 받아 아래 레인으로 넘기지 않는다.
+5. 연습 머지 칸은 놓을 타일(텐트)을 반투명으로 보여 주고, 오른쪽 아래 둥근 배지에 만들어질 결과(Cook Fire)를 또렷하게 보여 준다.
+   안내 문구는 "Tap the glowing plot: 3 tents make a Cook Fire!"다. 호버/커서 미리보기는 지금처럼 결과 그림을 보여 준다.
+6. 연쇄 미리보기 라벨 글자 크기는 칸 너비의 12 %, 11-18 px이다(데스크톱에서 크게, 휴대폰은 11 px 그대로).
+7. Shift나 Trail Axe를 고른 동안에는 레인이 탭을 받지 않는다(가장자리 칸을 빗나간 탭이 도구를 풀지 않게). 스티커가 하나 이상 붙어 있으면 보드 주변 레인(위, 아래, 보이는 좌우)이 "Camp stickers: one for each camp level. Tap to decorate."
+   툴팁을 보여 주고, 탭하면 Decorate 화면을 연다. 연습 중에는 레인이 탭을 받지 않는다. 레인은 보드 칸과 겹치지 않는다.
+
 ## Constraints
 - 머지 규칙, 점수, XP, 미션, 저장, SDK 호출은 바꾸지 않는다. 새 의존성이나 에셋은 없다.
 - 키보드 단축키 안내 문구와 기존 키 동작(미국 배열)은 그대로다.
@@ -53,12 +64,18 @@ fresh 저장소로 1100x620(데스크톱 iframe)과 390x760(모바일)에서 첫
   배너가 사라진 뒤(첫 머지 후 약 3초) 토스트가 다시 나타나지 않는다.
 - Q5: `flutter analyze`와 `flutter test`가 통과한다.
 
+- Q6: 1280x720, 1100x620, 390x844, 360x640, 640x360, 320x568에서 연습 안내 바와 Skip 버튼의 위쪽 끝이 보드 아래쪽 끝보다 아래에 있고, 배율이 0.8 이상, Skip 버튼 높이가 20 px 이상이며, Skip을 누르면 연습이 끝난다.
+- Q7: 연습 칸에 놓을 타일 미리보기(tier 1)와 결과 배지(`guided-result`, tier 2)가 칸 안에 보인다.
+- Q8: 1280x720에서 2단계 연쇄 미리보기 라벨 글자가 14 px 이상이다.
+- Q9: 연습 중과 Trail Axe를 고른 동안에는 스티커 레인 탭 영역이 없고, 연습이 끝난 뒤 레인 툴팁이 있으며 레인을 탭하면 Decorate 화면이 열린다.
+
 ## Requirement-to-check map
 - Q1: `test/keyboard_controls_test.dart`.
 - Q2: `test/camp_shift_test.dart`.
 - Q3: `test/first_run_resume_test.dart`(미리보기 테스트 갱신), `test/keyboard_controls_test.dart`.
 - Q4: `test/first_minute_rewards_test.dart`.
 - Q5: CI 테스트 명령.
+- Q6-Q9: `test/first_session_clarity_test.dart`.
 
 ## Evidence
 - reports/quality-guideline-polish-verification.md

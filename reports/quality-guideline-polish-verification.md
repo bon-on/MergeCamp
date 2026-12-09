@@ -29,3 +29,15 @@ Each new test fails on the earlier version of its fix (mutation check).
 
 ## Not verified
 - A real AZERTY keyboard (tests use synthetic key events with AZERTY logical/physical pairs).
+
+## 2026-12-09 first-session clarity (Q6-Q9)
+
+- `flutter analyze` -> exit 0, no issues.
+- `flutter test` -> exit 0, 466 passed. Includes `test/first_session_clarity_test.dart` (Q6 at 1280x720, 1100x620, 390x844, 360x640, 640x360, 320x568 with bundled Roboto; Q7; Q8; Q9). Before the fix, all 8 new tests failed against the HEAD layout.
+- `flutter test --platform chrome test/web` -> exit 0, 44 passed.
+- `bash tool/build_crazygames.sh` -> exit 0; `build/merge-camp-crazygames.zip`; no `GamePix` string in main.dart.js.
+- Independent review (code-reviewer, two rounds): the first round found a High (caption scaled down to 4-10 px in the lane), which was fixed. The second round approved with 3 Low items left as decided:
+  - the mission strip is hidden on phones while a caption is up;
+  - the wide side columns sit 12 px lower;
+  - the Skip button is 30 px tall.
+- Measured (Roboto): caption and coach hint scale 1.0 at 10 sizes, and the board rect is unchanged from HEAD.

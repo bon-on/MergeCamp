@@ -143,7 +143,10 @@ void main() {
       final controller = MergeCampController();
       addTearDown(controller.dispose);
       await _pump(tester, controller, size, newPlayer: true);
-      expect(find.text('Tap the glowing plot to merge!'), findsOneWidget);
+      expect(
+        find.text('Tap the glowing plot: 3 tents make a Cook Fire!'),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('run-goal')), findsNothing);
     });
   }
@@ -184,9 +187,12 @@ void main() {
       addTearDown(controller.dispose);
       await _pump(tester, controller, size, newPlayer: true);
       await tester.pump();
-      expect(find.text('Tap the glowing plot to merge!'), findsOneWidget);
+      expect(
+        find.text('Tap the glowing plot: 3 tents make a Cook Fire!'),
+        findsOneWidget,
+      );
       final before = tester.getRect(find.byType(GridView));
-      await tester.tap(find.text('Skip practice'));
+      await tester.tap(find.byTooltip('Skip practice'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('run-goal')), findsOneWidget);

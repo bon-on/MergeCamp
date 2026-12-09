@@ -94,7 +94,7 @@ void main() {
     await tester.pump();
     expect(c.placements, 1);
     expect(_coach, findsOneWidget);
-    expect(find.text('Skip practice'), findsNothing);
+    expect(find.byTooltip('Skip practice'), findsNothing);
 
     // Still up after the second and third placements, gone after the fourth.
     for (final cell in [9, 10]) {
@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('skipping the practice never shows the hint', (tester) async {
     final c = await _startPractice(tester);
-    await tester.tap(find.text('Skip practice'));
+    await tester.tap(find.byTooltip('Skip practice'));
     await tester.pump();
     await tester.tap(_cell(9));
     await tester.pump();
