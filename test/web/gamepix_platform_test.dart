@@ -186,6 +186,18 @@ void main() {
     expect(platform.isAudioMuted, isFalse);
   });
 
+  test('the legacy GamePix.pause/resume functions are declared', () async {
+    _FakeGamePix();
+    final platform = newPlatform();
+    await platform.initialize();
+    final sdk = globalContext.getProperty<JSObject>('GamePix'.toJS);
+
+    sdk.getProperty<JSFunction>('pause'.toJS).callAsFunction();
+    expect(platform.isAudioMuted, isTrue);
+    sdk.getProperty<JSFunction>('resume'.toJS).callAsFunction();
+    expect(platform.isAudioMuted, isFalse);
+  });
+
   test('Player sound off outlasts a pause and an ad', () async {
     final sdk = _FakeGamePix();
     final platform = newPlatform();
