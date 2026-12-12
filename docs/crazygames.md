@@ -54,7 +54,7 @@ cd build && python3 -m http.server 8765
 
 - [ ] 개발자 포털에서 Basic Launch로 먼저 제출한다(Basic Launch에서는 광고가 꺼진다).
 - [ ] 지원 방향은 세로(portrait)로 등록한다. 데스크톱에서는 가로 화면 가운데에 560px 폭으로 표시된다.
-- [ ] 커버 3종과 미리보기 영상 2개는 `../_marketing/MergeCamp/upload_v3/`를 쓴다(2026-11-21). CrazyGames 규정상 커버에는 게임 제목 외의 글자를 넣을 수 없어서, 예전 커버(`covers/`, 태그라인 포함)는 쓰지 않는다. 새 커버는 게임의 타일·배경 그림을 그대로 렌더링해 합성했다(`../_marketing/tools/compose_mergecamp_v3.py`). 영상은 커버 1.5초로 시작해 게임 화면으로 넘어가며, 19.5초이고 소리가 없다.
+- [ ] 커버 3종과 미리보기 영상 2개는 `../_marketing/MergeCamp/crazygames-2026-12-12/`를 쓴다(v4, 클릭률 개선판). CrazyGames 규정상 커버에는 게임 제목 외의 글자를 넣을 수 없다. v4는 밤 배경에서 텐트 3개가 큰 모닥불로 합쳐지는 첫 합치기 장면 하나를 중심에 두고, 카드 없는 게임 그림으로 캠프 장면을 만들었다(`../_marketing/tools/compose_mergecamp_v4.py`). 첫 Basic Launch(11월, 옛 커버)의 CTR은 0.4%로 하위 20%였고, v3(밝은 하늘, 앱 아이콘 같은 카드)는 측정 전이다. 영상은 커버 1초로 시작해 게임 화면으로 넘어가며, 19.5초이고 소리가 없다.
 - [ ] 설명 문구는 `docs/store-listing-copy.md`를 참고한다.
 - [ ] 2026-11-23 이후 Basic Launch를 시작하는 게임은 썸네일 CTR(같은 분류 상위 20%)까지 네 지표로 평가된다. 나머지 셋은 평균 플레이타임, D1 리텐션, 1분 이상 플레이 비율이다.
 - [ ] 포털의 QA tool에서 로딩, gameplay 이벤트, midgame 광고를 확인한다.
