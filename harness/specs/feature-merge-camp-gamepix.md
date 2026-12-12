@@ -40,6 +40,7 @@ GamePix는 SDK 없이(또는 GamePix SDK만) 동작하는 HTML5 번들을 요구
 - `main.dart.js`의 `crazygames` 문자열 수를 보고한다(목표 0).
 - `assets/FontManifest.json`에 `Roboto` 패밀리가 있고, headless Chrome 로드 중 외부 호스트 요청이 없다.
 - 640x480과 360x640에서 가로/세로 오버플로 없이 표시된다.
+- GamePix Small 플레이어(폭 620px) 같은 낮은 가로 창은 가로 배치(`CampHudLayout.wideMinWidth` = 560, 폭 >= 높이 x 1.25)를 쓰고, 게임판 전체가 창 안에 오버플로 없이 보인다(620x349, 620x465, 568x320 검사). 폭 640px 이상의 배치는 바뀌지 않는다.
 - `tool/build_crazygames.sh`와 Pages 빌드(`--base-href /MergeCamp/`)가 계속 성공하고, Pages 빌드에는 SDK script가 없다.
 
 ## Constraints

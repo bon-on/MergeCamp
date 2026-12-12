@@ -23,3 +23,15 @@
 
 - `flutter_bootstrap.js`/`main.dart.js`/인라인 로더에 gstatic CanvasKit 및 폰트 URL 문자열이 엔진 상수로 남지만 `useLocalCanvasKit`과 번들 Roboto 때문에 요청되지 않는다.
 - 번들 크기는 CanvasKit 변형 파일들 때문에 약 29MB다.
+
+## 2026-12-12: GamePix Small player (620 px) layout fix
+
+- Bug (GamePix report): below 640 px the stacked layout was used; in short landscape windows it overflowed at the bottom
+  and pushed the board off screen. Measured before: 620x349 overflow 142 px, board bottom y=365.
+- Fix: `CampHudLayout.wideMinWidth` = 560 (aspect rule unchanged); side panels narrow below 632 px so the board keeps
+  200 px. Layouts at 632 px and wider are unchanged.
+- `flutter analyze` no issues; `flutter test` 473 passed (new tests fail on the old code); `flutter test --platform chrome test/web` 44 passed.
+- `tool/build_gamepix.sh` OK (crazygames strings 0). Headless check in Chrome: the GamePix bundle in a 620x349 iframe
+  shows the whole board, practice caption below it and both side panels.
+- Independent review: approved; Low items (small side-panel text at 560-630 px, test coverage, comment) — tests and
+  comment addressed, text size left as is.

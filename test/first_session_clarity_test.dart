@@ -99,6 +99,9 @@ const _sizes = [
   Size(360, 640),
   Size(640, 360),
   Size(320, 568),
+  // GamePix Small player.
+  Size(620, 349),
+  Size(568, 320),
 ];
 
 void main() {

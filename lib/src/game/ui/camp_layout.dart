@@ -118,10 +118,15 @@ class CampHudLayout extends StatelessWidget {
   final VoidCallback onDiscoveryDone;
   final ValueChanged<ToastMessage> onToastDone;
 
+  /// Narrowest window that still gets the wide layout. Short landscape
+  /// windows such as the GamePix Small player (620 px) cannot fit the
+  /// stacked layout, which pushed the board below the bottom edge.
+  static const double wideMinWidth = 560;
+
   /// Wide when there is clearly more width than height (desktop, 16:9
   /// iframes, landscape phones).
   static bool isWide(BoxConstraints c) =>
-      c.maxWidth >= 640 && c.maxWidth >= c.maxHeight * 1.25;
+      c.maxWidth >= wideMinWidth && c.maxWidth >= c.maxHeight * 1.25;
 
   @override
   Widget build(BuildContext context) {
@@ -442,7 +447,12 @@ class CampHudLayout extends StatelessWidget {
     // panels with the height, up to 1.5x, so they keep their weight next to
     // a large board (feature-large-screen-scale).
     final sideScale = wideSideScaleFor(c.maxHeight);
-    final side = (c.maxWidth * 0.23).clamp(180.0, 300.0 * sideScale);
+    // Below 632 px the side panels give up width (down to 144 px at
+    // wideMinWidth) so the board keeps its 200 px minimum and 20 px gaps.
+    final sideFit = (c.maxWidth - pad * 2 - 200 - 20 * 2) / 2;
+    final side = (c.maxWidth * 0.23)
+        .clamp(math.min(180.0, sideFit), 300.0 * sideScale)
+        .toDouble();
     final columnHeight = c.maxHeight - pad - bottomPad;
     // Sticker lanes around the board. The left and right lanes take the
     // place of the gaps, and only when the board keeps its minimum size.

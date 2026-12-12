@@ -105,4 +105,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // GamePix Small player (620 px wide): the stacked layout pushed the board
+  // below the bottom edge. Short landscape windows use the wide layout.
+  for (final size in const [Size(620, 349), Size(620, 465), Size(568, 320)]) {
+    testWidgets('$size shows the whole board in the wide layout', (
+      tester,
+    ) async {
+      expect(
+        CampHudLayout.isWide(
+          BoxConstraints(maxWidth: size.width, maxHeight: size.height),
+        ),
+        isTrue,
+      );
+      await _pump(tester, size);
+      expect(tester.takeException(), isNull);
+      final board = tester.getRect(find.byType(GridView));
+      expect(board.top, greaterThanOrEqualTo(0));
+      expect(board.bottom, lessThanOrEqualTo(size.height));
+      expect(board.width, greaterThanOrEqualTo(170));
+    });
+  }
+
+  testWidgets('640 px and wider keep their side panel width', (tester) async {
+    await _pump(tester, const Size(640, 360));
+    expect(tester.getSize(find.byType(GridView)).width, closeTo(188, 1.5));
+  });
+
+  test('phone portrait and narrow windows stay stacked', () {
+    for (final size in const [Size(360, 640), Size(540, 400), Size(620, 620)]) {
+      expect(
+        CampHudLayout.isWide(
+          BoxConstraints(maxWidth: size.width, maxHeight: size.height),
+        ),
+        isFalse,
+        reason: '$size',
+      );
+    }
+  });
 }
